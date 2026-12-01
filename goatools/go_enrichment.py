@@ -332,7 +332,7 @@ class GOEnrichmentStudy(object):
             "statsmodels": self._run_multitest_statsmodels,
         }
         self.pop = set(pop)
-        self.pop_n = len(pop)
+        self.pop_n = len(self.pop)
         self.assoc = assoc
         self.obo_dag = obo_dag
         self.alpha = alpha
