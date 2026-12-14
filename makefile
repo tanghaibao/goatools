@@ -329,6 +329,7 @@ CI_TESTS = \
     tests/test_goea_errors.py \
     tests/test_fold_enrichment.py \
     tests/test_goea_local.py::test_unknown_gos \
+    tests/test_goea_pop_duplicates.py \
     tests/test_goea_rpt_bonferroni.py \
     tests/test_goea_statsmodels.py \
     tests/test_gosearch_emptydict.py \
