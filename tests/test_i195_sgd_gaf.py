@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
 """Investigate GAF reading error on saccharomyces"""
 
-from os import system
 from os.path import join
-from os.path import exists
 from os.path import basename
-import wget
 
 from tests.utils import REPO
 from goatools.anno.gaf_reader import GafReader
+from goatools.base import dnld_file
 
 
 def test_i195():
@@ -32,11 +30,7 @@ def test_i195():
 
 def _dnld_gaf(fin_gaf, dnld_gaf):
     """Download saccharomyces GAF"""
-    if not exists(fin_gaf):
-        system('rm -f {GAF}*'.format(GAF=fin_gaf))
-        wget.download(dnld_gaf)
-        fin_gaz = '{GAF}.gz'.format(GAF=fin_gaf)
-        system('gunzip {ZIP}'.format(ZIP=fin_gaz))
+    dnld_file(dnld_gaf, fin_gaf)
 
 
 if __name__ == '__main__':

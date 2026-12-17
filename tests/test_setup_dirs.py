@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Test that all GOATOOLS package dirs are in the setup.py file"""
+"""Test that all GOATOOLS package dirs are in setup.cfg"""
 
-# pylint: disable=wrong-import-position
+from configparser import ConfigParser
 from os import walk
 from os.path import join
-from os.path import abspath
-import sys
-sys.argv = [abspath(__file__), '--help']
-from setup import NAME      # goatools
-from setup import PACKAGES  # modules in goatools
 from tests.utils import REPO
+
+_CFG = ConfigParser()
+_CFG.read(join(REPO, 'setup.cfg'))
+NAME = _CFG['metadata']['name']                   # goatools
+PACKAGES = _CFG['options']['packages'].split()  # modules in goatools
 
 
 def test_setup_dirs():
-    """Test that all GOATOOLS package dirs are in the setup.py file"""
+    """Test that all GOATOOLS package dirs are in setup.cfg"""
     pkgs_setup = set(m for m in PACKAGES if 'test_' not in m)
     pkgs_dirs = _get_pkgmods()
     assert pkgs_dirs.issubset(pkgs_setup), _errmsg(pkgs_setup, pkgs_dirs)
@@ -21,11 +21,11 @@ def test_setup_dirs():
 
 
 def _errmsg(pkgs_setup, pkgs_dirs):
-    """Print the packages which are not found in setup.py"""
+    """Print the packages which are not found in setup.cfg"""
     len_name = len(NAME) + 1
     missing = set(m[len_name:] for m in pkgs_dirs.difference(pkgs_setup))
-    return '**FATAL: MISSING PACKAGES in setup.py:\n    NAME + ".{P}",'.format(
-        P='",\n    NAME + ".'.join(sorted(missing)))
+    return '**FATAL: MISSING PACKAGES in setup.cfg [options] packages:\n    {P}'.format(
+        P='\n    '.join(sorted(NAME + '.' + m for m in missing)))
 
 def _get_pkgmods():
     """Get the GOATOOLS package modules by walking the package dirs"""
