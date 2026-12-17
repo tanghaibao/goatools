@@ -35,14 +35,14 @@ def _get_argparser():
     )
     parser.add_argument(
         "--engine",
-        default="pygraphviz",
+        default="pydot",
         choices=GraphEngines,
         help="Graph plot engine",
     )
     parser.add_argument(
         "--gml",
         action="store_true",
-        help="Write GML output for Cytoscape",
+        help="Write GML output for Cytoscape (needs networkx)",
     )
     parser.add_argument(
         "--disable-draw-parents",
