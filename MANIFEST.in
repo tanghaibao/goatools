@@ -1,6 +1,6 @@
 recursive-exclude .github *
-recursive-exclude data *
 recursive-exclude notebooks *
 recursive-exclude sphinx *
-recursive-exclude tests *
+recursive-exclude data *.png
+recursive-exclude tests *.png
 exclude .*
