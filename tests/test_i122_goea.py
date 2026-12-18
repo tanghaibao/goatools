@@ -2,7 +2,8 @@
 """Test to re-produce issue#122: Passes currently."""
 
 import os
-import xlrd
+
+from openpyxl import load_workbook
 
 from goatools.associations import dnld_ncbi_gene_file
 from goatools.associations import read_ncbi_gene2go
@@ -73,11 +74,11 @@ class _Run:
         """Get the study and background genes."""
         genes = {"stu": set(), "pop": set()}
         fin_xlsx = "data/i122/study_and_bg_genes.xlsx"
-        book = xlrd.open_workbook(os.path.join(fin_xlsx))
-        sheet = book.sheet_by_index(0)
-        for rownum in range(sheet.nrows):
-            gene_stu = self._get_gene(rownum, 0, sheet)
-            gene_pop = self._get_gene(rownum, 1, sheet)
+        book = load_workbook(os.path.join(REPO, fin_xlsx), read_only=True)
+        sheet = book.worksheets[0]
+        for row in sheet.iter_rows(max_col=2, values_only=True):
+            gene_stu = self._get_gene(row[0])
+            gene_pop = self._get_gene(row[1])
             if gene_stu:
                 genes["stu"].add(gene_stu)
             if gene_pop:
@@ -90,10 +91,9 @@ class _Run:
         return genes["stu"], genes["pop"]
 
     @staticmethod
-    def _get_gene(row, col, sheet):
+    def _get_gene(gene_id):
         """Return the gene ID, if a gene is found."""
-        gene_id = sheet.cell_value(row, col)
-        if isinstance(gene_id, float):
+        if isinstance(gene_id, (int, float)) and not isinstance(gene_id, bool):
             return int(gene_id)
 
 
