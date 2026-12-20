@@ -636,7 +636,7 @@ class GODag(dict):
         edgecolor="lightslateblue",
         dpi=96,
         output="GO_lineage.png",
-        engine="pygraphviz",
+        engine="pydot",
         gml=False,
         draw_parents=True,
         draw_children=True,
@@ -664,10 +664,10 @@ class GODag(dict):
                 nodecolor,
                 edgecolor,
                 dpi,
+                wrap_width,
                 format=format,
                 draw_parents=draw_parents,
                 draw_children=draw_children,
-                
             )
             grph.write(output, format=format)
 
