@@ -69,6 +69,8 @@
     which they used to ignore silently [#304](https://github.com/tanghaibao/goatools/issues/304).
   * `GOEnrichmentStudy` counts each population ID once. A population list with repeated IDs used to
     inflate `pop_n`, and so the Fisher table and p-values, while the study IDs were already deduplicated.
+  * `goatools plot_go_term --description` and `GODag.write_dag()` no longer raise `TypeError`. A term with
+    alternate IDs is written once.
 
 ## Release 2021-05-22 1.1.5
 
