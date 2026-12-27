@@ -7,6 +7,7 @@ from goatools.obo_parser import GODag
 # from goatools.anno.idtogos_reader import IdToGosReader
 from goatools.gosubdag.gosubdag import GoSubDag
 from goatools.godag.go_tasks import get_go2children
+from goatools.godag.go_tasks import get_go2descendants
 from goatools.godag.go_tasks import get_go2parents
 
 
@@ -80,5 +81,30 @@ def test_parents_ancestors():
     ## id2gos = annoobj.get_id2gos('BP')
 
 
+def test_descendants_all_relationships():
+    """Test getting descendants through is_a and all relationships"""
+    for obo in ['heartjogging.obo', 'i126/viral_gene_silence.obo']:
+        godag = GODag(os.path.join(REPO, 'tests/data', obo), optional_attrs={'relationship'})
+        exp = {o.item_id: o.get_all_lower() for o in godag.values() if o.get_goterms_lower()}
+        assert get_go2descendants(godag.values(), relationships=True) == exp
+
+        gosubdag = GoSubDag(set(godag), godag, relationships=True, prt=None)
+        assert gosubdag.go2nt['GO:0008150'].dcnt == len(exp['GO:0008150'])
+
+
+def test_descendants_cycle():
+    """Test getting descendants if relationships form a cycle, as they do in go.obo"""
+    file_dag = os.path.join(REPO, 'tests/data/heartjogging.obo')
+    godag = GODag(file_dag, optional_attrs={'relationship'})
+    goterms = set(godag.values())
+    # Put the top term below a leaf term
+    godag['GO:0003304'].relationship_rev['part_of'] = {godag['GO:0008150']}
+    go2descendants = get_go2descendants(goterms, relationships=True)
+    assert go2descendants['GO:0003304'] == set(o.item_id for o in goterms)
+    assert go2descendants['GO:0008150'] == set(o.item_id for o in goterms)
+
+
 if __name__ == '__main__':
     test_parents_ancestors()
+    test_descendants_all_relationships()
+    test_descendants_cycle()

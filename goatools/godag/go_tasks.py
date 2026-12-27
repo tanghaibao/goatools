@@ -136,12 +136,12 @@ def get_id2upper(objs):
 def get_id2lower(objs):
     """Get all descendant IDs, including all children and IDs down all relationships"""
     id2lower = {}
-    cache = set()
-    for obj in objs:
-        item_id = obj.item_id
-        if item_id in cache:
-            continue
-        _get_id2lower(id2lower, obj.item_id, obj, cache)
+    objs_todo = list(objs)
+    while objs_todo:
+        obj = objs_todo.pop()
+        if obj.item_id not in id2lower:
+            id2lower[obj.item_id] = _get_lower_ids(id2lower, obj)
+            objs_todo.extend(obj.get_goterms_lower())
     return {e: es for e, es in id2lower.items() if es}
 
 
@@ -268,19 +268,21 @@ def _get_id2upper(id2upper, item_id, item_obj):
     return upper_ids
 
 
-def _get_id2lower(id2lower, item_id, item_obj, cache: set):
-    """Add the lower item IDs for one item object and the objects below them."""
-    if item_id in id2lower:
-        return id2lower[item_id]
+def _get_lower_ids(id2lower, item_obj):
+    """Get the item IDs below one item object, reusing the sets already in id2lower."""
+    # Not recursive: relationships in go.obo can form cycles
     lower_ids = set()
-    cache.add(item_id)
-    for lower_obj in item_obj.get_goterms_lower():
-        lower_id = lower_obj.item_id
-        lower_ids.add(lower_id)
-        if lower_id in cache:
-            continue
-        lower_ids |= _get_id2lower(id2lower, lower_id, lower_obj, cache)
-    id2lower[item_id] = lower_ids
+    stack = [item_obj]
+    while stack:
+        for lower_obj in stack.pop().get_goterms_lower():
+            lower_id = lower_obj.item_id
+            if lower_id in lower_ids:
+                continue
+            lower_ids.add(lower_id)
+            if lower_id in id2lower:
+                lower_ids |= id2lower[lower_id]
+            else:
+                stack.append(lower_obj)
     return lower_ids
 
 

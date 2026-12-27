@@ -69,6 +69,8 @@
     which they used to ignore silently [#304](https://github.com/tanghaibao/goatools/issues/304).
   * `GOEnrichmentStudy` counts each population ID once. A population list with repeated IDs used to
     inflate `pop_n`, and so the Fisher table and p-values, while the study IDs were already deduplicated.
+  * `get_go2descendants` and `GoSubDag` with `relationships=True` return all descendants. Terms that had already
+    been visited were added without their own descendants, so descendant counts (`dcnt`) were too small.
 
 ## Release 2021-05-22 1.1.5
 
