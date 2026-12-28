@@ -73,6 +73,8 @@
     alternate IDs is written once.
   * `get_id2gos('BP')` returns only the BP annotations if a reader was created with two or all three
     `namespaces`, e.g. `namespaces={'BP', 'MF'}`. It used to return all of the loaded annotations.
+  * `keep_ND=True` keeps the `ND` annotations if `ev_include` or `ev_exclude` is also given. They were
+    dropped, even with only `ev_exclude={'IEA'}`. `ev_exclude={'ND'}` still removes them.
   * `get_go2descendants` and `GoSubDag` with `relationships=True` return all descendants. Terms that had already
     been visited were added without their own descendants, so descendant counts (`dcnt`) were too small.
   * `GoSubDag`, `TermCounts`, `GOEnrichmentStudy` and `wr_hier -r` no longer raise `RecursionError` on `go.obo`, where

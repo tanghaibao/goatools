@@ -25,6 +25,8 @@ class AnnoOptions(object):
         # Keep annotation, even if:
         #   * Evidence_Code == ND -> No biological data No biological Data available
         self._keep_nd = kws.get('keep_ND', False)
+        if self._keep_nd:
+            self._allow_nd(evobj, kws.get('ev_exclude'))
         #   * Qualifiers contain NOT
         self._keep_not = kws.get('keep_NOT', False)
 
@@ -47,6 +49,15 @@ class AnnoOptions(object):
             ('keep_NOT', 1): self._not_inc,
             ('keep_NOT', -1): self._not_exc,
         }
+
+    def _allow_nd(self, evobj, ev_exclude):
+        """Do not let the evidence code filters drop ND, unless the user excluded it"""
+        if ev_exclude and 'ND' in evobj.get_evcodes_all(ev_exclude):
+            return
+        if self.include_evcodes is not None:
+            self.include_evcodes.add('ND')
+        if self.exclude_evcodes is not None:
+            self.exclude_evcodes.discard('ND')
 
     # pylint: disable=bad-whitespace
     nd_not2desc = {

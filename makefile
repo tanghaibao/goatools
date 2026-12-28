@@ -343,6 +343,7 @@ CI_TESTS = \
     tests/test_i96_goea_ncbi.py \
     tests/test_i145_blank_goids.py \
     tests/test_i304_unknown_kwargs.py \
+    tests/test_keep_nd_evidence_filter.py \
     tests/test_i339_silent_init.py \
     tests/test_i371_relationship_cycles.py \
     tests/test_id_mismatch_errors.py \
