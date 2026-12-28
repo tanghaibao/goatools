@@ -73,6 +73,8 @@
     alternate IDs is written once.
   * `get_id2gos('BP')` returns only the BP annotations if a reader was created with two or all three
     `namespaces`, e.g. `namespaces={'BP', 'MF'}`. It used to return all of the loaded annotations.
+  * `get_go2descendants` and `GoSubDag` with `relationships=True` return all descendants. Terms that had already
+    been visited were added without their own descendants, so descendant counts (`dcnt`) were too small.
 
 ## Release 2021-05-22 1.1.5
 
