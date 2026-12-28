@@ -433,7 +433,8 @@ class GODag(dict):
 
     def write_dag(self, out=stdout):
         """Write info for all GO Terms in obo file, sorted numerically."""
-        for rec in sorted(self.values()):
+        # Alternate IDs map to the same record as their main ID, so print each record once
+        for rec in sorted(set(self.values()), key=lambda rec: rec.item_id):
             print(rec, file=out)
 
     @staticmethod

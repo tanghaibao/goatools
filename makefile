@@ -360,6 +360,7 @@ CI_TESTS = \
     tests/test_wr_py_goea_results.py \
     tests/test_wr_sections_txt.py \
     tests/test_wr_tbl_subset.py \
+    tests/test_write_dag.py \
     tests/test_write_hier.py \
     tests/test_write_summary_cnts.py
 
