@@ -72,15 +72,17 @@ def get_go2ancestors(terms, relationships, prt=None):
         if prt is not None:
             prt.write("up: is_a\n")
         return get_id2parents(terms)
-    if relationships == RELATIONSHIP_SET or relationships is True:
+    if relationships is True:
         if prt is not None:
-            prt.write(
-                "up: is_a and {Rs}\n".format(Rs=" ".join(sorted(RELATIONSHIP_SET)))
-            )
+            prt.write("up: is_a and all relationships\n")
         return get_id2upper(terms)
     if prt is not None:
         prt.write("up: is_a and {Rs}\n".format(Rs=" ".join(sorted(relationships))))
-    return get_id2upperselect(terms, relationships)
+    go2ancestors = get_id2upperselect(terms, relationships)
+    if relationships == RELATIONSHIP_SET:
+        # Leave out terms with no ancestors, as is done for True
+        return {go: gos for go, gos in go2ancestors.items() if gos}
+    return go2ancestors
 
 
 def get_go2descendants(terms, relationships, prt=None):
@@ -89,15 +91,17 @@ def get_go2descendants(terms, relationships, prt=None):
         if prt is not None:
             prt.write("down: is_a\n")
         return get_id2children(terms)
-    if relationships == RELATIONSHIP_SET or relationships is True:
+    if relationships is True:
         if prt is not None:
-            prt.write(
-                "down: is_a and {Rs}\n".format(Rs=" ".join(sorted(RELATIONSHIP_SET)))
-            )
+            prt.write("down: is_a and all relationships\n")
         return get_id2lower(terms)
     if prt is not None:
         prt.write("down: is_a and {Rs}\n".format(Rs=" ".join(sorted(relationships))))
-    return get_id2lowerselect(terms, relationships)
+    go2descendants = get_id2lowerselect(terms, relationships)
+    if relationships == RELATIONSHIP_SET:
+        # Leave out terms with no descendants, as is done for True
+        return {go: gos for go, gos in go2descendants.items() if gos}
+    return go2descendants
 
 
 def get_go2depth(goobjs, relationships):
@@ -127,21 +131,13 @@ def get_id2children(objs):
 
 def get_id2upper(objs):
     """Get all ancestor IDs, including all parents and IDs up all relationships"""
-    id2upper = {}
-    for obj in objs:
-        _get_id2upper(id2upper, obj.item_id, obj)
+    id2upper = _get_id2linked(objs, lambda obj: obj.get_goterms_upper())
     return {e: es for e, es in id2upper.items() if es}
 
 
 def get_id2lower(objs):
     """Get all descendant IDs, including all children and IDs down all relationships"""
-    id2lower = {}
-    objs_todo = list(objs)
-    while objs_todo:
-        obj = objs_todo.pop()
-        if obj.item_id not in id2lower:
-            id2lower[obj.item_id] = _get_lower_ids(id2lower, obj)
-            objs_todo.extend(obj.get_goterms_lower())
+    id2lower = _get_id2linked(objs, lambda obj: obj.get_goterms_lower())
     return {e: es for e, es in id2lower.items() if es}
 
 
@@ -176,28 +172,9 @@ class IdToUpperSelect:
 
     def __init__(self, objs, relationship_set):
         self.rset = relationship_set
-        self.id2upperselect = {}
-        self._init_id2upperselect(objs)
-
-    def _init_id2upperselect(self, objs):
-        """Get all parent item IDs for each item in dict keys."""
-        for obj in objs:
-            self._get_id2upperselect(obj.item_id, obj)
-
-    def _get_id2upperselect(self, item_id, item_obj):
-        """Add the parent item IDs for one item object and their parents."""
-        id2upperselect = self.id2upperselect
-        if item_id in id2upperselect:
-            return id2upperselect[item_id]
-        parent_ids = set()
-        r2os = item_obj.relationship
-        sets = [r2os[r] for r in self.rset.intersection(r2os)]
-        for parent_obj in item_obj.parents.union(*sets):
-            parent_id = parent_obj.item_id
-            parent_ids.add(parent_id)
-            parent_ids |= self._get_id2upperselect(parent_id, parent_obj)
-        id2upperselect[item_id] = parent_ids
-        return parent_ids
+        self.id2upperselect = _get_id2linked(
+            objs, lambda obj: obj.get_goterms_upper_rels(relationship_set)
+        )
 
 
 class IdToLowerSelect:
@@ -205,28 +182,9 @@ class IdToLowerSelect:
 
     def __init__(self, objs, relationship_set):
         self.rset = relationship_set
-        self.id2lowerselect = {}
-        self._init_id2lowerselect(objs)
-
-    def _init_id2lowerselect(self, objs):
-        """Get all child item IDs for each item in dict keys."""
-        for obj in objs:
-            self._get_id2lowerselect(obj.item_id, obj)
-
-    def _get_id2lowerselect(self, item_id, item_obj):
-        """Add the child item IDs for one item object and their childs."""
-        id2lowerselect = self.id2lowerselect
-        if item_id in id2lowerselect:
-            return id2lowerselect[item_id]
-        child_ids = set()
-        r2os = item_obj.relationship_rev
-        sets = [r2os[r] for r in self.rset.intersection(r2os)]
-        for child_obj in item_obj.children.union(*sets):
-            child_id = child_obj.item_id
-            child_ids.add(child_id)
-            child_ids |= self._get_id2lowerselect(child_id, child_obj)
-        id2lowerselect[item_id] = child_ids
-        return child_ids
+        self.id2lowerselect = _get_id2linked(
+            objs, lambda obj: obj.get_goterms_lower_rels(relationship_set)
+        )
 
 
 def _get_id2parents(id2parents, item_id, item_obj):
@@ -255,35 +213,34 @@ def _get_id2children(id2children, item_id, item_obj):
     return child_ids
 
 
-def _get_id2upper(id2upper, item_id, item_obj):
-    """Add the parent item IDs for one item object and their upper."""
-    if item_id in id2upper:
-        return id2upper[item_id]
-    upper_ids = set()
-    for upper_obj in item_obj.get_goterms_upper():
-        upper_id = upper_obj.item_id
-        upper_ids.add(upper_id)
-        upper_ids |= _get_id2upper(id2upper, upper_id, upper_obj)
-    id2upper[item_id] = upper_ids
-    return upper_ids
+def _get_id2linked(objs, get_linked):
+    """Get the IDs of all items reached by following get_linked, for objs and the items reached"""
+    id2linked = {}
+    objs_todo = list(objs)
+    while objs_todo:
+        obj = objs_todo.pop()
+        if obj.item_id not in id2linked:
+            id2linked[obj.item_id] = _get_linked_ids(id2linked, obj, get_linked)
+            objs_todo.extend(get_linked(obj))
+    return id2linked
 
 
-def _get_lower_ids(id2lower, item_obj):
-    """Get the item IDs below one item object, reusing the sets already in id2lower."""
+def _get_linked_ids(id2linked, item_obj, get_linked):
+    """Get the item IDs reached from one item object, reusing the sets already in id2linked."""
     # Not recursive: relationships in go.obo can form cycles
-    lower_ids = set()
+    linked_ids = set()
     stack = [item_obj]
     while stack:
-        for lower_obj in stack.pop().get_goterms_lower():
-            lower_id = lower_obj.item_id
-            if lower_id in lower_ids:
+        for linked_obj in get_linked(stack.pop()):
+            linked_id = linked_obj.item_id
+            if linked_id in linked_ids:
                 continue
-            lower_ids.add(lower_id)
-            if lower_id in id2lower:
-                lower_ids |= id2lower[lower_id]
+            linked_ids.add(linked_id)
+            if linked_id in id2linked:
+                linked_ids |= id2linked[linked_id]
             else:
-                stack.append(lower_obj)
-    return lower_ids
+                stack.append(linked_obj)
+    return linked_ids
 
 
 class CurNHigher:

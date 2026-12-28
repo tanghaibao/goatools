@@ -344,6 +344,7 @@ CI_TESTS = \
     tests/test_i145_blank_goids.py \
     tests/test_i304_unknown_kwargs.py \
     tests/test_i339_silent_init.py \
+    tests/test_i371_relationship_cycles.py \
     tests/test_id_mismatch_errors.py \
     tests/test_mapslim.py \
     tests/test_multiple_testing.py \

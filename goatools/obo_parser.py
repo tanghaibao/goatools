@@ -231,11 +231,7 @@ class GOTerm(object):
 
     def get_all_upper(self):
         """Return all parent GO IDs through both 'is_a' and all relationships."""
-        all_upper = set()
-        for upper in self.get_goterms_upper():
-            all_upper.add(upper.item_id)
-            all_upper |= upper.get_all_upper()
-        return all_upper
+        return self._get_all_linked(lambda term: term.get_goterms_upper())
 
     def get_all_children(self):
         """Return all children GO IDs."""
@@ -246,12 +242,20 @@ class GOTerm(object):
         return all_children
 
     def get_all_lower(self):
-        """Return all parent GO IDs through both reverse 'is_a' and all relationships."""
-        all_lower = set()
-        for lower in self.get_goterms_lower():
-            all_lower.add(lower.item_id)
-            all_lower |= lower.get_all_lower()
-        return all_lower
+        """Return all child GO IDs through both reverse 'is_a' and all relationships."""
+        return self._get_all_linked(lambda term: term.get_goterms_lower())
+
+    def _get_all_linked(self, get_linked):
+        """Return the GO IDs of all terms reached by following get_linked."""
+        # Not recursive: relationships in go.obo can form cycles
+        goids = set()
+        stack = [self]
+        while stack:
+            for term in get_linked(stack.pop()):
+                if term.item_id not in goids:
+                    goids.add(term.item_id)
+                    stack.append(term)
+        return goids
 
     def get_all_parent_edges(self):
         """Return tuples for all parent GO IDs, containing current GO ID and parent GO ID."""
@@ -497,12 +501,16 @@ class GODag(dict):
                 return rec.get_goterms_upper()
             return rec.get_goterms_upper_rels(relationships)
 
-        def _paths_to_top_recursive(rec):
+        def _paths_to_top_recursive(rec, below=()):
             if rec.level == 0:
                 return [[rec]]
+            below = below + (rec,)
             paths = []
             for parent in _get_upper(rec):
-                top_paths = _paths_to_top_recursive(parent)
+                # Relationships in go.obo can form cycles: a path has each term once
+                if parent in below:
+                    continue
+                top_paths = _paths_to_top_recursive(parent, below)
                 for top_path in top_paths:
                     top_path.append(rec)
                     paths.append(top_path)
