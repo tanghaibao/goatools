@@ -69,6 +69,10 @@
     which they used to ignore silently [#304](https://github.com/tanghaibao/goatools/issues/304).
   * `GOEnrichmentStudy` counts each population ID once. A population list with repeated IDs used to
     inflate `pop_n`, and so the Fisher table and p-values, while the study IDs were already deduplicated.
+  * `goatools plot_go_term --description` and `GODag.write_dag()` no longer raise `TypeError`. A term with
+    alternate IDs is written once.
+  * `get_id2gos('BP')` returns only the BP annotations if a reader was created with two or all three
+    `namespaces`, e.g. `namespaces={'BP', 'MF'}`. It used to return all of the loaded annotations.
   * `get_go2descendants` and `GoSubDag` with `relationships=True` return all descendants. Terms that had already
     been visited were added without their own descendants, so descendant counts (`dcnt`) were too small.
 

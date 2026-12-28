@@ -308,6 +308,7 @@ chk_parsers:
 CI_TESTS = \
     tests/test_altid_godag.py \
     tests/test_altid_gosubdag.py \
+    tests/test_anno_several_namespaces.py \
     tests/test_annotations_gaf.py::test_gaf_read_fb \
     tests/test_cli_write_hierarchy.py \
     tests/test_combine_nt_lists.py \
@@ -360,6 +361,7 @@ CI_TESTS = \
     tests/test_wr_py_goea_results.py \
     tests/test_wr_sections_txt.py \
     tests/test_wr_tbl_subset.py \
+    tests/test_write_dag.py \
     tests/test_write_hier.py \
     tests/test_write_summary_cnts.py
 
