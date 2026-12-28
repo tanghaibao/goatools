@@ -308,6 +308,7 @@ chk_parsers:
 CI_TESTS = \
     tests/test_altid_godag.py \
     tests/test_altid_gosubdag.py \
+    tests/test_anno_several_namespaces.py \
     tests/test_annotations_gaf.py::test_gaf_read_fb \
     tests/test_cli_write_hierarchy.py \
     tests/test_combine_nt_lists.py \

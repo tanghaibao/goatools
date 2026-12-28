@@ -152,6 +152,17 @@ class AnnoReaderBase(object):
             if namespace_usr is not None and nspc != namespace_usr:
                 logger.warning("IGNORING %s; ONLY %s WAS LOADED", namespace_usr, nspc)
             return nspc, self.associations
+        # If several namespaces were loaded, return the user-specified one
+        if namespace_usr in set(NAMESPACE2NS.values()):
+            if namespace_usr not in self.namespaces:
+                logger.warning(
+                    "%s WAS NOT LOADED; ONLY %s WERE LOADED",
+                    namespace_usr,
+                    " ".join(sorted(self.namespaces)),
+                )
+            return namespace_usr, [
+                nt for nt in self.associations if nt.NS == namespace_usr
+            ]
         if namespace_usr is None:
             logger.error(
                 "get_id2gos: GODAG NOT LOADED. USING: %s",

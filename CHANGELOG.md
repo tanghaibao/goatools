@@ -71,6 +71,8 @@
     inflate `pop_n`, and so the Fisher table and p-values, while the study IDs were already deduplicated.
   * `goatools plot_go_term --description` and `GODag.write_dag()` no longer raise `TypeError`. A term with
     alternate IDs is written once.
+  * `get_id2gos('BP')` returns only the BP annotations if a reader was created with two or all three
+    `namespaces`, e.g. `namespaces={'BP', 'MF'}`. It used to return all of the loaded annotations.
 
 ## Release 2021-05-22 1.1.5
 
