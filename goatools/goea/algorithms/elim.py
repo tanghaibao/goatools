@@ -15,7 +15,6 @@ __copyright__ = "Copyright (C) 2010-present, H Tang et al., All rights reserved.
 
 import collections as cx
 
-from goatools.godag.consts import RELATIONSHIP_SET
 from goatools.godag.go_tasks import get_go2ancestors, get_go2parents
 from goatools.goea.algorithms.base import GoeaAlgorithm, GoeaAlgoResult
 
@@ -127,14 +126,16 @@ class ElimAlgorithm(GoeaAlgorithm):
         or elimination would flow along edges the gene counts never did.
         """
         godag = ctx.godag
-        # get_go2ancestors accepts True for "all relationships"; get_go2parents
-        # expects an iterable, so expand the sentinel once here
-        rels = RELATIONSHIP_SET if ctx.relationships is True else ctx.relationships
+        rels = ctx.relationships
         go2obj = {go: godag[go] for go in scored if go in godag}
         go2ancestors = {
             go: ancestors & scored
             for go, ancestors in get_go2ancestors(set(go2obj.values()), rels).items()
         }
+        # get_go2ancestors accepts True for "all relationships"; get_go2parents
+        # expects an iterable, so expand the sentinel here
+        if rels is True:
+            rels = set().union(*(term.relationship for term in go2obj.values()))
         go2parents = {
             go: parents & scored
             for go, parents in get_go2parents(go2obj, rels).items()
@@ -145,6 +146,8 @@ class ElimAlgorithm(GoeaAlgorithm):
     def _get_depths(scored, go2parents):
         """Longest distance from a root, computed iteratively (GO DAGs are deep)."""
         go2depth = {}
+        # Terms whose parents are being walked: the path from goid to the current term
+        walking = set()
         for goid in scored:
             if goid in go2depth:
                 continue
@@ -159,7 +162,14 @@ class ElimAlgorithm(GoeaAlgorithm):
                     go2depth[cur] = 0
                     stack.pop()
                     continue
+                walking.add(cur)
                 pending = [p for p in parents if p not in go2depth]
+                if not walking.isdisjoint(pending):
+                    raise ValueError(
+                        "THE elim ALGORITHM REQUIRES RELATIONSHIPS WITHOUT CYCLES, "
+                        "BUT {GO} IS ITS OWN ANCESTOR. USE go-basic.obo, OR LEAVE OUT "
+                        "THE RELATIONSHIP has_part".format(GO=cur)
+                    )
                 if pending:
                     stack.extend(pending)
                 else:

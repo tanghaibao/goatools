@@ -75,6 +75,11 @@
     `namespaces`, e.g. `namespaces={'BP', 'MF'}`. It used to return all of the loaded annotations.
   * `get_go2descendants` and `GoSubDag` with `relationships=True` return all descendants. Terms that had already
     been visited were added without their own descendants, so descendant counts (`dcnt`) were too small.
+  * `GoSubDag`, `TermCounts`, `GOEnrichmentStudy` and `wr_hier -r` no longer raise `RecursionError` on `go.obo`, where
+    `has_part` forms cycles with other relationships [#371](https://github.com/tanghaibao/goatools/issues/371).
+    `reldepth` does not follow `has_part`, and the `elim` algorithm raises a `ValueError` if there is a cycle.
+    Given all of `part_of`, `regulates`, `negatively_regulates` and `positively_regulates`, only these are followed,
+    not every relationship in the file. Results with `go-basic.obo` are the same as before.
 
 ## Release 2021-05-22 1.1.5
 
