@@ -7,7 +7,8 @@
      * Original id-to-GOs text format   
      * GAF file    
      * GPAD file    
-     * NCBI's gene2go file
+     * NCBI's gene2go file    
+     * [Other ontologies and custom terms](#1e-other-ontologies-and-custom-terms)
   2. **Exclude or include annotations by evidence code**    
      Use with GAF, GPAD, or NCBI's gene2go files:
      * [**Exclude annotations inferred from Electronic Annotation (IEA)**](#2a-exclude-annotations-inferred-from-electronic-annotation-iea)
@@ -67,6 +68,32 @@ goatools find_enrichment ids_stu_gene2go_9606.txt ids_pop_gene2go_9606.txt gene2
 #### Specify mouse using the **--taxid** argument:
 ```
 goatools find_enrichment ids_stu_gene2go_10090.txt ids_pop_gene2go_10090.txt gene2go --taxid=10090 --pval=0.05 --method=fdr_bh --pval_field=fdr_bh --outfile=results_gene2go_10090.xlsx
+```
+
+### 1E) Other ontologies and custom terms
+Use an obo file other than the GO's with **--obo**, and annotations in the id-to-GOs text format.
+For example, with the Human Phenotype Ontology, in `notebooks/data/hpo`:
+```
+goatools find_enrichment genes.list gobackground.list hpo.annotation.tab --obo=hp.obo --pval=0.05 --method=fdr_bh --pval_field=fdr_bh --outfile=results_hpo.xlsx
+```
+
+For terms that have no obo file, such as KEGG pathways, write a small one. `is_a` is optional:
+```
+format-version: 1.2
+
+[Term]
+id: hsa04110
+name: Cell cycle
+namespace: kegg
+
+[Term]
+id: hsa04115
+name: p53 signaling pathway
+namespace: kegg
+```
+The annotations use the same IDs, separated by semicolons:
+```
+CDK1	hsa04110;hsa04115
 ```
 
 ### 2) Exclude or include annotations by evidence code

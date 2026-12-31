@@ -82,6 +82,8 @@
     `reldepth` does not follow `has_part`, and the `elim` algorithm raises a `ValueError` if there is a cycle.
     Given all of `part_of`, `regulates`, `negatively_regulates` and `positively_regulates`, only these are followed,
     not every relationship in the file. Results with `go-basic.obo` are the same as before.
+  * id2gos files can use other ontologies again, e.g. HPO or custom KEGG terms
+    [#291](https://github.com/tanghaibao/goatools/issues/291). Since 1.6.2, only `GO:NNNNNNN` IDs were read.
 
 ## Release 2021-05-22 1.1.5
 

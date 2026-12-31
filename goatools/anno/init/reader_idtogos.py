@@ -8,16 +8,18 @@ import collections as cx
 from ...base import logger
 from ...godag.consts import NAMESPACE2NS
 
-PAT_GOID = re.compile(r"^GO:\d{7}$")
+# e.g. GO:0005575 or HP:0000006
+PAT_GOID = re.compile(r"^[A-Za-z]+:\d{7}$")
 
 
-def _parse_go_terms(go_terms_str):
+def _parse_go_terms(go_terms_str, godag=None):
     """Split a semicolon-separated GO-ID string into valid and invalid sets.
 
     Each token is stripped of surrounding whitespace before validation.
-    A token that matches ``GO:NNNNNNN`` (7 digits) is considered valid.
+    A token is valid if it is in *godag* or is a prefix and 7 digits.
 
     :param go_terms_str: raw GO-ID string, e.g. ``"GO:0005575; GO:0003674"``
+    :param godag: optional ontology
     :return: tuple (valid_goids: set, invalid_tokens: list)
     """
     valid_goids = set()
@@ -26,7 +28,7 @@ def _parse_go_terms(go_terms_str):
         goid = token.strip()
         if not goid:
             continue
-        if PAT_GOID.match(goid):
+        if PAT_GOID.match(goid) or (godag is not None and goid in godag):
             valid_goids.add(goid)
         else:
             invalid_tokens.append(goid)
@@ -49,7 +51,7 @@ class InitAssc:
         tic = timeit.default_timer()
         self.godag = godag
         self.obsolete = obsolete
-        self.id2gos = self._init_id2gos(fin_anno)
+        self.id2gos = self._init_id2gos(fin_anno, godag)
         self.nts = self.init_associations(namespaces)
         print(
             "HMS:{HMS} {N:7,} annotations READ: {ANNO} {NSs}".format(
@@ -124,7 +126,7 @@ class InitAssc:
         return nts
 
     @staticmethod
-    def _init_id2gos(assoc_fn):  ##, no_top=False):
+    def _init_id2gos(assoc_fn, godag=None):  ##, no_top=False):
         """
         Reads a gene id go term association file. The format of the file
         is as follows:
@@ -146,6 +148,7 @@ class InitAssc:
         AAR2    GO:0040029
 
         :param assoc_fn: file name of the association
+        :param godag: optional ontology
         :return: dictionary having keys: gene id, values set of GO terms
         """
         assoc = cx.defaultdict(set)
@@ -162,7 +165,7 @@ class InitAssc:
                     gene_id, go_terms = row.split("\t")
                 else:
                     continue
-                gos, invalid = _parse_go_terms(go_terms)
+                gos, invalid = _parse_go_terms(go_terms, godag)
                 for bad in invalid:
                     logger.warning("INVALID GO ID IGNORED: '%s'", bad)
                 ## if no_top:

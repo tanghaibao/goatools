@@ -3,7 +3,9 @@
 
 from __future__ import print_function
 
-from os.path import join
+from os.path import exists, join
+
+import pytest
 from tests.utils import REPO
 
 from goatools.obo_parser import GODag
@@ -19,10 +21,14 @@ def test_i202():
     fin_obo   = 'notebooks/data/hpo/hp.obo'
     fin_anno  = 'notebooks/data/hpo/hpo.annotation.tab'
 
+    if not exists(join(REPO, fin_anno)):
+        pytest.skip("notebooks/ is not in the sdist")
+
     study_ids = read_geneset(join(REPO, fin_study))
     population_ids = read_geneset(join(REPO, fin_pop))
     godag = GODag(join(REPO, fin_obo))
     annoobj = IdToGosReader(join(REPO, fin_anno), godag=godag)
+    assert len(annoobj.associations) > 180000, "HPO annotations were not read"
 
     ## obj = _Run(9606, 'gene2go', 'go-basic.obo')
 
