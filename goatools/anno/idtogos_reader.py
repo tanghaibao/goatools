@@ -55,10 +55,8 @@ class IdToGosReader(AnnoReaderBase):
     def chk_associations(self, fout_err=None):
         """Check GO IDs in the id2gos association file for validity.
 
-        Scans each GO ID in the file and reports any that do not match the
-        expected format GO:NNNNNNN (7 digits).  Call this after loading
-        annotations to identify formatting problems such as extra spaces
-        introduced by using "; " instead of ";" as a separator.
+        Reports IDs that are neither in the loaded ontology nor a prefix and
+        7 digits, e.g. GO:NNNNNNN.
 
         :param fout_err: optional filename to write invalid-ID lines to
         :return: number of invalid GO IDs found
@@ -76,7 +74,7 @@ class IdToGosReader(AnnoReaderBase):
                         _, go_terms = row.split("\t")
                     else:
                         continue
-                    _, invalid = _parse_go_terms(go_terms)
+                    _, invalid = _parse_go_terms(go_terms, self.godag)
                     for bad in invalid:
                         num_invalid += 1
                         logger.warning(

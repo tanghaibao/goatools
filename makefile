@@ -308,6 +308,8 @@ chk_parsers:
 CI_TESTS = \
     tests/test_altid_godag.py \
     tests/test_altid_gosubdag.py \
+    tests/test_anno_idtogos_chk.py \
+    tests/test_anno_other_ontologies.py \
     tests/test_anno_several_namespaces.py \
     tests/test_annotations_gaf.py::test_gaf_read_fb \
     tests/test_cli_write_hierarchy.py \
@@ -349,6 +351,7 @@ CI_TESTS = \
     tests/test_id_mismatch_errors.py \
     tests/test_mapslim.py \
     tests/test_multiple_testing.py \
+    tests/test_nb_enrichment_analyses_human_phenotype_ontology.py \
     tests/test_ncbi_entrez_annotations.py \
     tests/test_obographs.py \
     tests/test_optional_attributes.py \
