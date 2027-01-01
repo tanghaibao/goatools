@@ -1,7 +1,11 @@
 import sys
 import os
 import tempfile
+import warnings
 from pathlib import Path
+
+import pytest
+
 from goatools.obo_parser import GODag
 from goatools.go_enrichment import GOEnrichmentStudy
 from goatools.associations import read_associations
@@ -9,6 +13,7 @@ from goatools.associations import read_associations
 """Test Gene Ontology Enrichment Analysis using mutipletest methods in statsmodels."""
 
 ROOT = os.path.dirname(os.path.abspath(__file__)) + "/data/"
+MINI_OBO = os.path.join(ROOT, "mini_obo.obo")
 
 __copyright__ = "Copyright (C) 2010-2018, H Tang et al., All rights reserved."
 
@@ -40,6 +45,18 @@ def test_goea_statsmodels(tmp_path):
         goeaobj.prt_txt(log, goea_results, fmtstr, prt_if=prt_if)
         goeaobj.wr_xlsx(str(fout_xlsx), goea_results)
         goeaobj.wr_tsv(str(fout_tsv), goea_results)
+
+
+@pytest.mark.parametrize("method", ["sm_sidak", "holm-sidak"])
+def test_statsmodels_pvalue_one_no_warning(method):
+    """p = 1 made statsmodels warn "divide by zero encountered in log1p"."""
+    godag = GODag(MINI_OBO, prt=None)
+    pop = ["g{N}".format(N=i) for i in range(10)]
+    goea = GOEnrichmentStudy(pop, {g: {"GO:0000004"} for g in pop}, godag, log=None)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error")
+        results = goea.run_study(pop[:5], methods=[method], prt=None)
+    assert results and all(r.p_uncorrected == 1.0 for r in results)
 
 
 def get_goeaobj(methods=None):

@@ -18,6 +18,8 @@ import collections as cx
 from functools import lru_cache
 from typing import Set, Tuple
 
+import numpy as np
+
 import goatools.wr_tbl as RPT
 
 from .anno.update_association import remove_assc_goids, update_association
@@ -629,7 +631,9 @@ class GOEnrichmentStudy(object):
         """Use multitest mthods that have been implemented in statsmodels."""
         # Only load statsmodels if it is used
         multipletests = self.methods.get_statsmodels_multipletests()
-        results = multipletests(ntmt.pvals, ntmt.alpha, ntmt.nt_method.method)
+        # Sidak-type methods take log1p(-p); for p = 1 that is -inf, correctly giving 1
+        with np.errstate(divide="ignore"):
+            results = multipletests(ntmt.pvals, ntmt.alpha, ntmt.nt_method.method)
         pvals_corrected = results[
             1
         ]  # reject_lst, pvals_corrected, alphacSidak, alphacBonf
